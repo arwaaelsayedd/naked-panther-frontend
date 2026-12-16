@@ -1,0 +1,38 @@
+<h1 class="subtitle">Hello, {{_auth.myUser()?.name}}</h1>
+<ul class="mt-8 grid gap-4 sm:grid-cols-3">
+    @for(myCard of [
+        {path:'/admin/orders',count:myCounts()?.pendingOrders,label:'orders to prepare',query:{status:'pending'}},
+        {path:'/admin/reviews',count:myCounts()?.pendingTestimonials,label:'reviews to check',query:{status:'pending'}},
+        {path:'/admin/messages',count:myCounts()?.unseenMessages,label:'new messages',query:{seen:'false'}}
+    ];track myCard.path){
+        <li><a [routerLink]="myCard.path" [queryParams]="myCard.query" class="panel flex items-baseline gap-3 hover:bg-ghost"><span class="font-display text-5xl">{{myCard.count??'–'}}</span><span class="text-ash">{{myCard.label}}</span></a></li>
+    }
+</ul>
+@if(mySales();as myReport){
+    <section class="panel mt-6" aria-labelledby="month-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="month-title" class="font-semibold">Sales in the last 30 days: {{myReport.current.totalSales|money}}</h2>
+            <a routerLink="/admin/sales" class="btn-text text-sm">Open sales report</a>
+        </div>
+        <app-sales-chart class="mt-5" [current]="myReport.current" [previous]="null"/>
+    </section>
+}
+<section class="mt-10" aria-labelledby="pending-title">
+    <h2 id="pending-title" class="mb-4 font-semibold">Newest orders to prepare</h2>
+    @if(myPending()?.items?.length){
+        <div class="table-box">
+            <table class="table">
+                <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th class="text-right">Total</th></tr></thead>
+                <tbody>
+                    @for(myOrder of myPending()!.items;track myOrder._id){
+                        <tr>
+                            <td><a routerLink="/admin/orders" [queryParams]="{search:myOrder.orderNo}" class="btn-text whitespace-nowrap">{{myOrder.orderNo}}</a></td>
+                            <td>{{myOrder.user?.name}}</td><td class="whitespace-nowrap text-ash">{{myOrder.createdAt|date:'d MMM, h:mm a'}}</td>
+                            <td class="text-right whitespace-nowrap tabular-nums">{{myOrder.total|money}}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }@else if(myPending()){<p class="text-ash">No orders are waiting.</p>}
+</section>

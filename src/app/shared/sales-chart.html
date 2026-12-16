@@ -1,0 +1,50 @@
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+    <ul class="flex flex-wrap gap-x-6 gap-y-1 text-ash">
+        @if(previous()){
+            <li class="flex items-center gap-2"><span class="h-0.5 w-5 bg-now"></span>{{myNames().now}}</li>
+            <li class="flex items-center gap-2"><span class="h-0.5 w-5 bg-before"></span>{{myNames().before}}</li>
+        }@else{<li>Sales for each day</li>}
+    </ul>
+    <button type="button" class="btn-text" (click)="isTable.set(!isTable())">{{isTable()?'Show chart':'Show table'}}</button>
+</div>
+@if(isTable()){
+    <div class="max-h-80 overflow-auto">
+        <table class="table">
+            <thead class="sticky top-0 bg-pelt"><tr><th>Day</th><th class="text-right">Sales</th><th class="text-right">Orders</th>@if(previous()){<th>Day before</th><th class="text-right">Sales before</th>}</tr></thead>
+            <tbody>
+                @for(myRow of myRows();track $index){
+                    <tr><td>{{myRow.day}}</td><td class="text-right tabular-nums">{{myRow.total|money}}</td><td class="text-right tabular-nums">{{myRow.orders}}</td>
+                    @if(previous()){<td>{{myRow.oldDay}}</td><td class="text-right tabular-nums">{{myRow.oldTotal|money}}</td>}</tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}@else{
+    <div class="grid grid-cols-[auto_1fr] gap-x-3">
+        <div class="relative w-14 text-right text-xs text-ash tabular-nums" aria-hidden="true">
+            @for(myLine of myLines();track $index){<span class="absolute right-0 -translate-y-1/2" [style.top.%]="getPercent(myLine.y,'y')">{{myLine.text}}</span>}
+        </div>
+        <div class="relative h-56 touch-pan-y sm:h-64" tabindex="0" role="img" [attr.aria-label]="'Sales for each day, '+myNames().now+'. Use the left and right arrows, or the table.'"
+             (pointermove)="move($event)" (pointerdown)="move($event)" (pointerleave)="myHover.set(null)" (blur)="myHover.set(null)"
+             (keydown.arrowright)="step($event,1)" (keydown.arrowleft)="step($event,-1)">
+            <svg [attr.viewBox]="myBox" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible" fill="none" aria-hidden="true">
+                @for(myLine of myLines();track $index){<line x1="0" x2="900" [attr.y1]="myLine.y" [attr.y2]="myLine.y" class="stroke-ghost" vector-effect="non-scaling-stroke"/>}
+                @if(myPoint();as myItem){<line [attr.x1]="myItem.x" [attr.x2]="myItem.x" y1="0" [attr.y2]="myBottom" class="stroke-line" vector-effect="non-scaling-stroke"/>}
+                @if(previous()){<path [attr.d]="myBeforePath()" class="stroke-before" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>}
+                <path [attr.d]="myNowPath()" class="stroke-now" [attr.stroke-width]="myRows().length>1?2:8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            </svg>
+            @if(myPoint();as myItem){
+                @if(previous()){<span class="pointer-events-none absolute size-2.5 -translate-1/2 rounded-full bg-before ring-2 ring-pelt" [style.left.%]="getPercent(myItem.x,'x')" [style.top.%]="getPercent(myItem.oldY,'y')"></span>}
+                <span class="pointer-events-none absolute size-2.5 -translate-1/2 rounded-full bg-now ring-2 ring-pelt" [style.left.%]="getPercent(myItem.x,'x')" [style.top.%]="getPercent(myItem.y,'y')"></span>
+                <div class="pointer-events-none absolute top-2 z-10 rounded-lg bg-night px-4 py-3 text-sm whitespace-nowrap shadow-lg shadow-black/40"
+                     [style.left.%]="getPercent(myItem.x,'x')" [class]="myItem.x>450?'-translate-x-[calc(100%+.75rem)]':'translate-x-3'">
+                    <p class="flex items-center gap-2"><span class="h-0.5 w-3.5 bg-now"></span><strong class="tabular-nums">{{myItem.total|money}}</strong><span class="text-ash">{{myItem.day}}, {{myItem.orders}} {{myItem.orders===1?'order':'orders'}}</span></p>
+                    @if(previous()){<p class="mt-1 flex items-center gap-2"><span class="h-0.5 w-3.5 bg-before"></span><strong class="tabular-nums">{{myItem.oldTotal|money}}</strong><span class="text-ash">{{myItem.oldDay}}</span></p>}
+                </div>
+            }
+        </div>
+        <div class="col-start-2 mt-3 flex justify-between text-xs text-ash" [class.justify-center]="myDayNames().length===1" aria-hidden="true">
+            @for(myName of myDayNames();track $index){<span>{{myName}}</span>}
+        </div>
+    </div>
+}

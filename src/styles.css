@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+@import '@fontsource/gloock/latin.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+
+/* Colors come from the animal: the coat, the hidden spots, and the pink of its mouth */
+@theme{
+    --color-night:#1b1420;
+    --color-pelt:#261c2c;
+    --color-ghost:#3a2c42;
+    --color-line:#574762;
+    --color-mist:#ece6f0;
+    --color-ash:#b9adc3;
+    --color-rose:#ec8f98;
+    --color-good:#8ecfa9;
+    --color-warn:#e8bd6f;
+    --color-bad:#ff9d8a;
+    --color-now:#db6576;
+    --color-before:#7f8ce8;
+    --font-display:'Gloock',Georgia,serif;
+    --font-body:'Hanken Grotesk Variable',system-ui,sans-serif;
+}
+
+@layer base{
+    html{color-scheme:dark;scrollbar-color:var(--color-line) var(--color-night);}
+    body{@apply bg-night font-body text-mist antialiased;}
+    h1,h2,h3{@apply text-balance;}
+    button,[role='button'],select,summary{cursor:pointer;}
+    button:disabled{cursor:not-allowed;}
+    :focus-visible{outline:2px solid var(--color-rose);outline-offset:3px;}
+    dialog{margin:auto;}
+}
+
+@layer components{
+    .wrap{@apply mx-auto w-full max-w-[84rem] px-5 sm:px-8;}
+    .title{@apply font-display text-4xl leading-[1.08] sm:text-5xl;}
+    .subtitle{@apply font-display text-2xl leading-tight sm:text-3xl;}
+
+    .btn{@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-mist px-6 py-2.5 font-semibold text-night transition-colors hover:bg-rose disabled:opacity-50 disabled:hover:bg-mist;}
+    .btn-line{@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line px-6 py-2.5 font-semibold text-mist transition-colors hover:border-mist disabled:opacity-50;}
+    .btn-small{@apply min-h-9 px-4 py-1.5 text-sm;}
+    .btn-text{@apply font-semibold text-mist underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-rose disabled:opacity-50;}
+    .btn-danger{@apply font-semibold text-bad underline decoration-bad/40 decoration-2 underline-offset-4 hover:decoration-bad;}
+
+    .label{@apply mb-1.5 block text-sm font-medium text-ash;}
+    .field{@apply block min-h-11 w-full rounded-lg border border-line bg-night px-3.5 py-2.5 text-mist placeholder:text-ash/60 focus:border-rose focus:outline-none;}
+    textarea.field{@apply min-h-28;}
+    .check{@apply flex items-center gap-2.5 text-mist;}
+    .check input{@apply size-4.5 accent-rose;}
+
+    .panel{@apply rounded-xl bg-pelt p-5 sm:p-6;}
+    .table-box{@apply relative overflow-x-auto rounded-xl bg-pelt;}
+    .table{@apply w-full text-left text-sm;}
+    .table th{@apply px-4 py-3 font-medium whitespace-nowrap text-ash;}
+    .table td{@apply border-t border-ghost px-4 py-3 align-middle;}
+    .badge{@apply inline-flex items-center gap-1.5 rounded-full bg-ghost px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-mist;}
+}
+
+/* The hidden spots. The first layer is almost invisible, the second one shows only around the light. */
+.spots{position:relative;isolation:isolate;--light-x:74%;--light-y:34%;}
+.spots::before,.spots::after{
+    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+    -webkit-mask:url('/rosettes.svg') 0 0/420px;mask:url('/rosettes.svg') 0 0/420px;
+}
+.spots::before{background:var(--color-pelt);}
+.spots::after{
+    background:radial-gradient(circle 30rem at var(--light-x) var(--light-y),#b0697d 0%,#6d4863 42%,transparent 100%);
+}
+
+@media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+}

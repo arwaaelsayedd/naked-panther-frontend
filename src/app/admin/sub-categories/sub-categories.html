@@ -1,0 +1,43 @@
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="subtitle">Subcategories</h1>
+    <button type="button" class="btn" (click)="open('new')">Add subcategory</button>
+</div>
+@if(myList();as myItems){
+    <div class="table-box mt-7">
+        <table class="table">
+            <thead><tr><th>Subcategory</th><th>Category</th><th>In the store</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                @for(mySub of myItems;track mySub._id){
+                    <tr>
+                        <td><div class="flex items-center gap-4">@if(mySub.image){<img [src]="mySub.image|imageUrl" alt="" class="aspect-4/5 w-9 rounded object-cover">}<span class="font-medium">{{mySub.name}}</span></div></td>
+                        <td class="text-ash">{{mySub.category?.name}}</td>
+                        <td><span class="badge"><span class="size-2 rounded-full" [class]="mySub.isAvailable?'bg-good':'bg-bad'"></span>{{mySub.isAvailable?'Shown':'Hidden'}}</span></td>
+                        <td><div class="flex justify-end gap-4"><button type="button" class="btn-text" (click)="open(mySub)" [attr.aria-label]="'Edit '+mySub.name">Edit</button><button type="button" class="btn-danger" (click)="delete(mySub)" [attr.aria-label]="'Delete '+mySub.name">Delete</button></div></td>
+                    </tr>
+                }@empty{<tr><td colspan="4" class="!py-12 text-center text-ash">Add your first subcategory to start.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+}
+@if(myEdit();as myItem){
+    <app-modal [title]="myItem==='new'?'Add subcategory':'Edit subcategory'" (closed)="myEdit.set(null)">
+        <form [formGroup]="myForm" (ngSubmit)="save()" class="space-y-5">
+            <app-image-input [current]="myItem==='new'?'':myItem.image" (picked)="myImage=$event"/>
+            <div>
+                <label class="label" for="name">Name</label>
+                <input id="name" class="field" formControlName="name">
+                <app-field-error [control]="myForm.controls.name" name="Name"/>
+            </div>
+            <div>
+                <label class="label" for="category">Category</label>
+                <select id="category" class="field" formControlName="category">
+                    <option value="" disabled>Choose</option>
+                    @for(myCategory of myCategories();track myCategory._id){<option [value]="myCategory._id">{{myCategory.name}}</option>}
+                </select>
+                <app-field-error [control]="myForm.controls.category" name="Category"/>
+            </div>
+            <label class="check"><input type="checkbox" formControlName="isAvailable">Show in the store</label>
+            <div class="flex gap-3"><button class="btn" [disabled]="isBusy()">{{myItem==='new'?'Add subcategory':'Save changes'}}</button><button type="button" class="btn-line" (click)="myEdit.set(null)">Cancel</button></div>
+        </form>
+    </app-modal>
+}

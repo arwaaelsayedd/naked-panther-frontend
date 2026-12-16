@@ -1,0 +1,104 @@
+@if(myState()==='missing'){<app-not-found/>}
+@else if(myState()==='error'){
+    <div class="wrap py-28 text-center">
+        <h1 class="title">This product did not load</h1>
+        <p class="mt-4 text-ash">Check your connection, then open this page again.</p>
+    </div>
+}@else if(myState()==='loading'){
+    <div class="wrap grid gap-10 pt-10 lg:grid-cols-2" aria-hidden="true"><div class="aspect-4/5 animate-pulse rounded-md bg-pelt"></div></div>
+}@else if(myProduct()){
+    @let myItem=myProduct()!;
+    <div class="wrap pt-6 sm:pt-10">
+        <nav class="mb-6 flex flex-wrap gap-2 text-sm text-ash" aria-label="You are here">
+            <a routerLink="/products" class="hover:text-mist">All clothes</a><span aria-hidden="true">/</span>
+            <a [routerLink]="['/categories',myItem.category.slug]" class="hover:text-mist">{{myItem.category.name}}</a><span aria-hidden="true">/</span>
+            <a routerLink="/products" [queryParams]="{category:myItem.category.slug,subCategory:myItem.subCategory.slug}" class="hover:text-mist">{{myItem.subCategory.name}}</a>
+        </nav>
+        <div class="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+            <img [src]="myItem.image|imageUrl" [alt]="myItem.name" width="800" height="1000" fetchpriority="high" class="aspect-4/5 w-full rounded-md bg-pelt object-cover">
+            <div class="self-start lg:sticky lg:top-28">
+                <h1 class="title">{{myItem.name}}</h1>
+                @if(myItem.rating.count){
+                    <a routerLink="." fragment="reviews" class="mt-4 inline-flex items-center gap-2.5 text-ash hover:text-mist">
+                        <app-rating [value]="myItem.rating.average"/>{{myItem.rating.average}} from {{myItem.rating.count}} {{myItem.rating.count===1?'review':'reviews'}}
+                    </a>
+                }
+                <p class="mt-5 text-2xl">{{myItem.price|money}}</p>
+                <p class="mt-6 max-w-[60ch] text-lg leading-relaxed whitespace-pre-line text-ash">{{myItem.desc}}</p>
+                <p class="mt-4">{{mySeason()}}</p>
+                @if(myItem.outOfStock){
+                    <p class="mt-8 rounded-lg bg-pelt px-5 py-4 font-medium">Out of stock. <a routerLink="/products" [queryParams]="{category:myItem.category.slug,subCategory:myItem.subCategory.slug}" class="btn-text">See more {{myItem.subCategory.name.toLowerCase()}}</a></p>
+                }@else{
+                    @if(myItem.stock&&myItem.stock<=3){<p class="mt-8 font-medium text-warn">Only {{myItem.stock}} left</p>}
+                    <div class="mt-8 flex flex-wrap gap-3" [class.mt-4]="myItem.stock&&myItem.stock<=3">
+                        <div class="flex h-13 items-center rounded-full border border-line">
+                            <button type="button" class="size-13 text-xl disabled:opacity-40" (click)="changeQty(-1)" [disabled]="myQty()<=1" aria-label="One less">−</button>
+                            <span class="w-8 text-center font-semibold tabular-nums" aria-live="polite">{{myQty()}}</span>
+                            <button type="button" class="size-13 text-xl disabled:opacity-40" (click)="changeQty(1)" [disabled]="myQty()>=myMaxQty()" aria-label="One more">+</button>
+                        </div>
+                        <button type="button" class="btn h-13 grow px-9 text-lg" (click)="addToCart(myItem)" [disabled]="isBusy()">Add to cart</button>
+                    </div>
+                }
+                <p class="mt-5 text-sm text-ash">You pay in cash when the order arrives.</p>
+            </div>
+        </div>
+    </div>
+
+    <section id="reviews" class="wrap grid scroll-mt-24 gap-10 pt-24 lg:grid-cols-[1fr_24rem] lg:gap-16" aria-labelledby="reviews-title">
+        <div>
+            <h2 id="reviews-title" class="subtitle">Reviews</h2>
+            @if(myReviews()?.items?.length){
+                <ul class="mt-8 space-y-8">
+                    @for(myReview of myReviews()!.items;track myReview._id){
+                        <li>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                <app-rating [value]="myReview.rank"/>
+                                <span class="font-semibold">{{myReview.userName}}</span>
+                                <span class="text-sm text-ash">{{myReview.createdAt|date:'d MMM y'}}</span>
+                            </div>
+                            <p class="mt-2 max-w-[68ch] leading-relaxed break-words whitespace-pre-line text-ash">{{myReview.message}}</p>
+                        </li>
+                    }
+                </ul>
+                <app-pagination [page]="myReviews()!.page" [pages]="myReviews()!.pages" (changed)="loadReviews($event)"/>
+            }@else{<p class="mt-5 text-ash">Nobody wrote about this one yet. You can be the first.</p>}
+        </div>
+        <div class="panel self-start">
+            <h3 class="text-lg font-semibold">Write a review</h3>
+            @if(isReviewSent()){<p class="mt-3 text-ash">Thank you. Your review will show here after we check it.</p>}
+            @else if(_auth.myUser()){
+                <form [formGroup]="myForm" (ngSubmit)="sendReview(myItem)" class="mt-5 space-y-5">
+                    <fieldset>
+                        <legend class="label">Your rating</legend>
+                        <div class="flex gap-1">
+                            @for(myStar of [1,2,3,4,5];track myStar){
+                                <button type="button" (click)="myForm.controls.rank.setValue(myStar)" [attr.aria-label]="myStar+' out of 5'" [attr.aria-pressed]="myForm.controls.rank.value===myStar" class="p-1">
+                                    <svg viewBox="0 0 20 20" class="size-7" [class]="myStar<=myForm.controls.rank.value?'fill-rose':'fill-line'" aria-hidden="true"><path d="m10 1.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z"/></svg>
+                                </button>
+                            }
+                        </div>
+                        @if(myForm.controls.rank.touched&&myForm.controls.rank.invalid){<p class="mt-1.5 text-sm text-bad" role="alert">Choose a rating from 1 to 5</p>}
+                    </fieldset>
+                    <div>
+                        <label class="label" for="review">Your review</label>
+                        <textarea id="review" class="field" formControlName="message"></textarea>
+                        <app-field-error [control]="myForm.controls.message" name="Your review"/>
+                    </div>
+                    <button class="btn w-full" [disabled]="isSending()">Send review</button>
+                </form>
+            }@else{
+                <p class="mt-3 text-ash">Log in to tell others how it fits.</p>
+                <a routerLink="/login" [queryParams]="{returnUrl:'/products/'+myItem.slug}" class="btn mt-5">Log in</a>
+            }
+        </div>
+    </section>
+
+    @if(myRelated().length){
+        <section class="wrap pt-24" aria-labelledby="related-title">
+            <h2 id="related-title" class="subtitle">More {{myItem.subCategory.name.toLowerCase()}}</h2>
+            <div class="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+                @for(myOther of myRelated();track myOther._id){<app-product-card [myProduct]="myOther"/>}
+            </div>
+        </section>
+    }
+}

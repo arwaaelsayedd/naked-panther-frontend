@@ -1,0 +1,37 @@
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="subtitle">Users</h1>
+    <button type="button" class="btn" (click)="open()">Add user</button>
+</div>
+<form class="mt-7 flex gap-3" (submit)="$event.preventDefault();mySearch.set(mySearchBox.value.trim());load()">
+    <input #mySearchBox type="search" class="field max-w-72" placeholder="Name or email" aria-label="Name or email">
+    <button class="btn-line">Search</button>
+</form>
+@if(myPage();as myList){
+    <div class="table-box mt-6">
+        <table class="table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                @for(myUser of myList.items;track myUser._id){
+                    <tr>
+                        <td class="font-medium">{{myUser.name}}</td><td class="text-ash">{{myUser.email}}</td>
+                        <td><span class="badge">{{myUser.role==='admin'?'Admin':'Customer'}}</span></td>
+                        <td class="whitespace-nowrap text-ash">{{myUser.createdAt|date:'d MMM y'}}</td>
+                        <td class="text-right">@if(myUser._id!==_auth.myUser()?._id){<button type="button" class="btn-danger" (click)="delete(myUser)" [attr.aria-label]="'Delete '+myUser.name">Delete</button>}@else{<span class="text-ash">You</span>}</td>
+                    </tr>
+                }@empty{<tr><td colspan="5" class="!py-12 text-center text-ash">No users found.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+    <app-pagination [page]="myList.page" [pages]="myList.pages" (changed)="load($event)"/>
+}
+@if(isOpen()){
+    <app-modal title="Add user" (closed)="isOpen.set(false)">
+        <form [formGroup]="myForm" (ngSubmit)="save()" class="space-y-5" autocomplete="off">
+            <div><label class="label" for="name">Name</label><input id="name" class="field" formControlName="name"><app-field-error [control]="myForm.controls.name" name="Name"/></div>
+            <div><label class="label" for="email">Email</label><input id="email" type="email" class="field" formControlName="email" autocomplete="off"><app-field-error [control]="myForm.controls.email" name="Email"/></div>
+            <div><label class="label" for="password">Password</label><input id="password" type="password" class="field" formControlName="password" autocomplete="new-password"><app-field-error [control]="myForm.controls.password" name="Password" hint="Use letters and numbers together"/></div>
+            <div><label class="label" for="role">Role</label><select id="role" class="field" formControlName="role"><option value="user">Customer</option><option value="admin">Admin</option></select></div>
+            <div class="flex gap-3"><button class="btn" [disabled]="isBusy()">Add user</button><button type="button" class="btn-line" (click)="isOpen.set(false)">Cancel</button></div>
+        </form>
+    </app-modal>
+}

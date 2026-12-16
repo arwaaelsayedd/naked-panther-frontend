@@ -1,0 +1,66 @@
+<div class="wrap pt-10 sm:pt-14">
+    @if(placed()){
+        <div class="mb-10 rounded-xl bg-good px-6 py-5 text-night" role="status">
+            <p class="text-lg font-semibold">Your order {{placed()}} is placed</p>
+            <p>You can follow it here. You can cancel it while it is pending.</p>
+        </div>
+    }
+    <h1 class="title">{{_auth.myUser()?.name}}</h1>
+    <p class="mt-2 text-ash">{{_auth.myUser()?.email}}</p>
+
+    <div class="mt-12 grid gap-14 lg:grid-cols-[1fr_22rem]">
+        <section aria-labelledby="orders-title">
+            <h2 id="orders-title" class="subtitle">My orders</h2>
+            @if(myOrders();as myPage){
+                <ul class="mt-6 space-y-5">
+                    @for(myOrder of myPage.items;track myOrder._id){
+                        <li class="panel">
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <h3 class="font-semibold">{{myOrder.orderNo}}</h3>
+                                <app-order-badge [status]="myOrder.status"/>
+                                <span class="text-sm text-ash sm:ml-auto">{{myOrder.createdAt|date:'d MMM y, h:mm a'}}</span>
+                            </div>
+                            <ul class="mt-4 space-y-1.5 text-ash">
+                                @for(myItem of myOrder.items;track myItem.product){
+                                    <li class="flex justify-between gap-4"><span>{{myItem.name}} × {{myItem.qty}}</span><span class="whitespace-nowrap tabular-nums">{{myItem.price*myItem.qty|money}}</span></li>
+                                }
+                            </ul>
+                            <div class="mt-4 flex flex-wrap items-end justify-between gap-4 border-t border-ghost pt-4">
+                                <p class="max-w-sm text-sm text-ash">{{myOrder.addressText}}<br>{{myOrder.phone}}</p>
+                                <p class="text-lg font-semibold tabular-nums">{{myOrder.total|money}}</p>
+                            </div>
+                            @if(myOrder.status==='pending'){<button type="button" class="btn-danger mt-4 text-sm" (click)="cancel(myOrder)" [disabled]="isBusy()">Cancel order</button>}
+                        </li>
+                    }@empty{
+                        <li class="panel py-14 text-center"><p class="text-ash">You have no orders yet.</p><a routerLink="/products" class="btn mt-6">Shop all clothes</a></li>
+                    }
+                </ul>
+                <app-pagination [page]="myPage.page" [pages]="myPage.pages" (changed)="loadOrders($event)"/>
+            }@else{<div class="mt-6 h-48 animate-pulse rounded-xl bg-pelt" aria-hidden="true"></div>}
+        </section>
+
+        <section aria-labelledby="addresses-title">
+            <h2 id="addresses-title" class="subtitle">My addresses</h2>
+            <ul class="mt-6 space-y-6">
+                @for(myAddress of myAddresses();track myAddress._id){
+                    <li class="border-b border-ghost pb-6">
+                        <p class="flex items-center gap-3 font-semibold">{{myAddress.label}} @if(myAddress.isDefault){<span class="badge">Default</span>}</p>
+                        <p class="mt-1 text-ash">{{myAddress.building}}, {{myAddress.street}}, {{myAddress.city}}<br>{{myAddress.phone}}</p>
+                        @if(myAddress.notes){<p class="mt-1 text-sm text-ash">{{myAddress.notes}}</p>}
+                        <div class="mt-3 flex flex-wrap gap-5 text-sm">
+                            <button type="button" class="btn-text" (click)="myEdit.set(myAddress)">Edit</button>
+                            @if(!myAddress.isDefault){<button type="button" class="btn-text" (click)="makeDefault(myAddress)">Make default</button>}
+                            <button type="button" class="btn-danger" (click)="deleteAddress(myAddress)">Delete</button>
+                        </div>
+                    </li>
+                }@empty{<li class="text-ash">Add an address, so checkout is faster.</li>}
+            </ul>
+            <button type="button" class="btn-line mt-6" (click)="myEdit.set('new')">Add address</button>
+        </section>
+    </div>
+</div>
+@if(myEdit()){
+    <app-modal [title]="myEditAddress()?'Edit address':'New address'" (closed)="myEdit.set(null)">
+        <app-address-form [address]="myEditAddress()" (saved)="addressSaved()" (cancelled)="myEdit.set(null)"/>
+    </app-modal>
+}

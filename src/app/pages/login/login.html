@@ -1,0 +1,19 @@
+<div class="wrap grid justify-center pt-14 sm:pt-20">
+    <div class="w-[min(26rem,calc(100vw-2.5rem))]">
+        <h1 class="title">Log in</h1>
+        <form [formGroup]="myForm" (ngSubmit)="login()" class="mt-9 space-y-5">
+            <div>
+                <label class="label" for="email">Email</label>
+                <input id="email" type="email" class="field" formControlName="email" autocomplete="email">
+                <app-field-error [control]="myForm.controls.email" name="Email"/>
+            </div>
+            <div>
+                <label class="label" for="password">Password</label>
+                <input id="password" type="password" class="field" formControlName="password" autocomplete="current-password">
+                <app-field-error [control]="myForm.controls.password" name="Password"/>
+            </div>
+            <button class="btn w-full" [disabled]="isBusy()">Log in</button>
+        </form>
+        <p class="mt-7 text-ash">New here? <a routerLink="/signup" [queryParams]="{returnUrl:returnUrl()}" class="btn-text">Sign up</a></p>
+    </div>
+</div>

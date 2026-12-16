@@ -1,0 +1,36 @@
+<h1 class="subtitle">Orders</h1>
+<form class="mt-7 flex flex-wrap gap-3" (submit)="$event.preventDefault();setFilter({search:mySearchBox.value.trim()||null})">
+    <input #mySearchBox type="search" class="field sm:w-88" [value]="search()??''" placeholder="Order number, name, email or phone" aria-label="Order number, name, email or phone">
+    <select class="field w-auto" aria-label="Status" (change)="setFilter({status:$any($event.target).value||null})">
+        <option value="" [selected]="!status()">All statuses</option>
+        @for(myStatus of myStatuses;track myStatus.value){<option [value]="myStatus.value" [selected]="status()===myStatus.value">{{myStatus.label}}</option>}
+    </select>
+    <button class="btn-line">Search</button>
+</form>
+@if(myPage();as myList){
+    <p class="mt-6 text-sm text-ash">{{myList.total}} {{myList.total===1?'order':'orders'}}</p>
+    <ul class="mt-3 space-y-4">
+        @for(myOrder of myList.items;track myOrder._id){
+            <li class="panel grid gap-5 md:grid-cols-[1fr_1fr_13rem]">
+                <div>
+                    <div class="flex flex-wrap items-center gap-3"><h2 class="font-semibold">{{myOrder.orderNo}}</h2><app-order-badge [status]="myOrder.status"/></div>
+                    <p class="mt-1 text-sm text-ash">{{myOrder.createdAt|date:'d MMM y, h:mm a'}}</p>
+                    <p class="mt-3">{{myOrder.user?.name??'Deleted user'}}</p>
+                    <p class="text-sm break-words text-ash">{{myOrder.user?.email}}<br>{{myOrder.phone}}<br>{{myOrder.addressText}}</p>
+                </div>
+                <div>
+                    <ul class="space-y-1 text-sm text-ash">
+                        @for(myItem of myOrder.items;track myItem.product){<li class="flex justify-between gap-4"><span>{{myItem.name}} × {{myItem.qty}}</span><span class="whitespace-nowrap tabular-nums">{{myItem.price*myItem.qty|money}}</span></li>}
+                    </ul>
+                    <p class="mt-3 flex justify-between border-t border-ghost pt-3 font-semibold"><span>Total</span><span class="tabular-nums">{{myOrder.total|money}}</span></p>
+                </div>
+                <label><span class="label">Change status</span>
+                    <select #myStatusBox class="field" [disabled]="myBusyId()===myOrder._id" (change)="setStatus(myOrder,myStatusBox)">
+                        @for(myStatus of myStatuses;track myStatus.value){<option [value]="myStatus.value" [selected]="myOrder.status===myStatus.value">{{myStatus.label}}</option>}
+                    </select>
+                </label>
+            </li>
+        }@empty{<li class="panel py-12 text-center text-ash">No orders found.</li>}
+    </ul>
+    <app-pagination [page]="myList.page" [pages]="myList.pages" (changed)="setFilter({page:$event})"/>
+}

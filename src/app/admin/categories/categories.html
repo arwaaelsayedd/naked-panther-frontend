@@ -1,0 +1,34 @@
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="subtitle">Categories</h1>
+    <button type="button" class="btn" (click)="open('new')">Add category</button>
+</div>
+@if(myList();as myItems){
+    <div class="table-box mt-7">
+        <table class="table">
+            <thead><tr><th>Category</th><th>In the store</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                @for(myCategory of myItems;track myCategory._id){
+                    <tr>
+                        <td><div class="flex items-center gap-4">@if(myCategory.image){<img [src]="myCategory.image|imageUrl" alt="" class="aspect-4/5 w-11 rounded object-cover">}@else{<span class="aspect-4/5 w-11 rounded bg-ghost"></span>}<span class="font-medium">{{myCategory.name}}</span></div></td>
+                        <td><span class="badge"><span class="size-2 rounded-full" [class]="myCategory.isAvailable?'bg-good':'bg-bad'"></span>{{myCategory.isAvailable?'Shown':'Hidden'}}</span></td>
+                        <td><div class="flex justify-end gap-4"><button type="button" class="btn-text" (click)="open(myCategory)" [attr.aria-label]="'Edit '+myCategory.name">Edit</button><button type="button" class="btn-danger" (click)="delete(myCategory)" [attr.aria-label]="'Delete '+myCategory.name">Delete</button></div></td>
+                    </tr>
+                }@empty{<tr><td colspan="3" class="!py-12 text-center text-ash">Add your first category to start.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+}
+@if(myEdit();as myItem){
+    <app-modal [title]="myItem==='new'?'Add category':'Edit category'" (closed)="myEdit.set(null)">
+        <form [formGroup]="myForm" (ngSubmit)="save()" class="space-y-5">
+            <app-image-input [current]="myItem==='new'?'':myItem.image" (picked)="myImage=$event"/>
+            <div>
+                <label class="label" for="name">Name</label>
+                <input id="name" class="field" formControlName="name">
+                <app-field-error [control]="myForm.controls.name" name="Name"/>
+            </div>
+            <label class="check"><input type="checkbox" formControlName="isAvailable">Show in the store</label>
+            <div class="flex gap-3"><button class="btn" [disabled]="isBusy()">{{myItem==='new'?'Add category':'Save changes'}}</button><button type="button" class="btn-line" (click)="myEdit.set(null)">Cancel</button></div>
+        </form>
+    </app-modal>
+}

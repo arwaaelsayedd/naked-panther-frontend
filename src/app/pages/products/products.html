@@ -1,0 +1,94 @@
+<div class="wrap pt-10 sm:pt-14">
+    <div class="flex flex-wrap items-end justify-between gap-5">
+        <div>
+            <h1 class="title">{{myTitle()}}</h1>
+            <p class="mt-2 min-h-6 text-ash" aria-live="polite">@if(myPage();as myList){{{myList.total}} {{myList.total===1?'piece':'pieces'}}}</p>
+        </div>
+        <form class="flex w-full gap-2 sm:w-auto" role="search" (submit)="$event.preventDefault();setFilter({search:mySearch.value.trim()||null})">
+            <input #mySearch type="search" class="field sm:w-64" [value]="search()??''" placeholder="Search by name" aria-label="Search by name">
+            <button class="btn-line">Search</button>
+        </form>
+    </div>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-[13rem_1fr]">
+        <div>
+            <button type="button" class="btn-line w-full lg:hidden" (click)="isFilterOpen.set(!isFilterOpen())" [attr.aria-expanded]="isFilterOpen()" aria-controls="filters">
+                {{isFilterOpen()?'Hide filters':'Show filters'}}
+            </button>
+            <div id="filters" class="mt-6 space-y-8 lg:mt-0 lg:block" [class.hidden]="!isFilterOpen()">
+                <fieldset>
+                    <legend class="mb-3 font-semibold">Category</legend>
+                    <div class="space-y-2.5">
+                        <label class="check"><input type="radio" name="category" [checked]="!category()" (change)="setFilter({category:null,subCategory:null})">All</label>
+                        @for(myCategory of myCategories();track myCategory._id){
+                            <label class="check"><input type="radio" name="category" [checked]="category()===myCategory.slug" (change)="setFilter({category:myCategory.slug,subCategory:null})">{{myCategory.name}}</label>
+                        }
+                    </div>
+                </fieldset>
+                @if(mySubCategories().length){
+                    <fieldset>
+                        <legend class="mb-3 font-semibold">Type</legend>
+                        <div class="space-y-2.5">
+                            <label class="check"><input type="radio" name="type" [checked]="!subCategory()" (change)="setFilter({subCategory:null})">All</label>
+                            @for(mySub of mySubCategories();track mySub._id){
+                                <label class="check"><input type="radio" name="type" [checked]="subCategory()===mySub.slug" (change)="setFilter({subCategory:mySub.slug})">{{mySub.name}}</label>
+                            }
+                        </div>
+                    </fieldset>
+                }
+                <fieldset>
+                    <legend class="mb-3 font-semibold">Season</legend>
+                    <div class="space-y-2.5">
+                        <label class="check"><input type="radio" name="season" [checked]="!season()" (change)="setFilter({season:null})">Any</label>
+                        @for(mySeason of mySeasons;track mySeason.value){
+                            <label class="check"><input type="radio" name="season" [checked]="season()===mySeason.value" (change)="setFilter({season:mySeason.value})">{{mySeason.label}}</label>
+                        }
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend class="mb-3 font-semibold">Show only</legend>
+                    <div class="space-y-2.5">
+                        <label class="check"><input type="checkbox" [checked]="newArrival()==='true'" (change)="setFilter({newArrival:newArrival()==='true'?null:'true'})">New</label>
+                        <label class="check"><input type="checkbox" [checked]="bestSeller()==='true'" (change)="setFilter({bestSeller:bestSeller()==='true'?null:'true'})">Best sellers</label>
+                    </div>
+                </fieldset>
+                @if(hasFilters()){<button type="button" class="btn-text" (click)="clearFilters()">Clear filters</button>}
+            </div>
+        </div>
+
+        <div>
+            <div class="mb-6 flex justify-end">
+                <label class="flex items-center gap-3 text-sm text-ash">Sort by
+                    <select class="field w-auto" [value]="sort()??'newest'" (change)="setFilter({sort:$any($event.target).value})">
+                        <option value="newest" [selected]="!sort()||sort()==='newest'">Newest</option>
+                        <option value="price_asc" [selected]="sort()==='price_asc'">Lowest price</option>
+                        <option value="price_desc" [selected]="sort()==='price_desc'">Highest price</option>
+                    </select>
+                </label>
+            </div>
+            @if(myPage();as myList){
+                @if(myList.items.length){
+                    <div class="grid grid-cols-2 gap-x-5 gap-y-10 transition-opacity xl:grid-cols-3" [class.opacity-50]="isLoading()">
+                        @for(myProduct of myList.items;track myProduct._id){<app-product-card [myProduct]="myProduct"/>}
+                    </div>
+                    <app-pagination [page]="myList.page" [pages]="myList.pages" (changed)="setFilter({page:$event})"/>
+                }@else{
+                    <div class="panel py-16 text-center">
+                        <h2 class="subtitle">Nothing matches these filters</h2>
+                        <p class="mt-3 text-ash">Remove a filter or search for another word.</p>
+                        <button type="button" class="btn mt-7" (click)="clearFilters()">Clear filters</button>
+                    </div>
+                }
+            }@else if(hasError()){
+                <div class="panel py-16 text-center">
+                    <h2 class="subtitle">The clothes did not load</h2>
+                    <p class="mt-3 text-ash">Check your connection, then open this page again.</p>
+                </div>
+            }@else{
+                <div class="grid grid-cols-2 gap-x-5 gap-y-10 xl:grid-cols-3" aria-hidden="true">
+                    @for(i of [1,2,3,4,5,6];track i){<div class="aspect-4/5 animate-pulse rounded-md bg-pelt"></div>}
+                </div>
+            }
+        </div>
+    </div>
+</div>

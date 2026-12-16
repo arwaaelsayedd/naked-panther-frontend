@@ -1,0 +1,25 @@
+<div class="wrap grid justify-center pt-14 sm:pt-20">
+    <div class="w-[min(26rem,calc(100vw-2.5rem))]">
+        <h1 class="title">Sign up</h1>
+        <form [formGroup]="myForm" (ngSubmit)="signup()" class="mt-9 space-y-5">
+            <div>
+                <label class="label" for="name">Name</label>
+                <input id="name" class="field" formControlName="name" autocomplete="name">
+                <app-field-error [control]="myForm.controls.name" name="Name"/>
+            </div>
+            <div>
+                <label class="label" for="email">Email</label>
+                <input id="email" type="email" class="field" formControlName="email" autocomplete="email">
+                <app-field-error [control]="myForm.controls.email" name="Email"/>
+            </div>
+            <div>
+                <label class="label" for="password">Password</label>
+                <input id="password" type="password" class="field" formControlName="password" autocomplete="new-password" aria-describedby="password-help">
+                <p id="password-help" class="mt-1.5 text-sm text-ash">8 or more, with letters and numbers</p>
+                <app-field-error [control]="myForm.controls.password" name="Password" hint="Use letters and numbers together"/>
+            </div>
+            <button class="btn w-full" [disabled]="isBusy()">Sign up</button>
+        </form>
+        <p class="mt-7 text-ash">Already have an account? <a routerLink="/login" [queryParams]="{returnUrl:returnUrl()}" class="btn-text">Log in</a></p>
+    </div>
+</div>

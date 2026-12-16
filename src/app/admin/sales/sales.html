@@ -1,0 +1,48 @@
+<h1 class="subtitle">Sales report</h1>
+<p class="mt-2 text-ash">Rejected, cancelled and refunded orders are not counted.</p>
+<div class="mt-7 flex flex-wrap items-end gap-x-6 gap-y-4">
+    <div class="flex gap-2" role="group" aria-label="Quick range">
+        @for(myRange of myRanges;track myRange.days){
+            <button type="button" class="btn-line btn-small" [class]="myDays()===myRange.days?'!border-mist bg-ghost':''" [attr.aria-pressed]="myDays()===myRange.days" (click)="setRange(myRange.days)">{{myRange.label}}</button>
+        }
+    </div>
+    <div class="flex gap-3">
+        <label><span class="label">From</span><input type="date" class="field" [value]="myFrom()" [max]="myToday" (change)="setDay('from',$any($event.target).value)"></label>
+        <label><span class="label">To</span><input type="date" class="field" [value]="myTo()" [max]="myToday" (change)="setDay('to',$any($event.target).value)"></label>
+    </div>
+    <label class="check min-h-11"><input type="checkbox" [checked]="isCompare()" (change)="toggleCompare()">Compare with the days before</label>
+</div>
+
+@if(myReport();as myItem){
+    <div class="transition-opacity" [class.opacity-50]="isLoading()">
+        <dl class="mt-8 grid gap-4 sm:grid-cols-3">
+            @for(myTile of myTiles();track myTile.label){
+                <div class="panel">
+                    <dt class="text-ash">{{myTile.label}}</dt>
+                    <dd class="mt-1 text-3xl font-semibold">@if(myTile.isMoney){{{myTile.value|money}}}@else{{{myTile.value.toLocaleString('en-US')}}}</dd>
+                    @if(myItem.previous){
+                        <dd class="mt-2 text-sm text-ash">
+                            @if(myTile.change===null||myTile.change===undefined){No sales to compare with}
+                            @else{<span class="font-semibold text-mist">{{myTile.change>0?'Up':myTile.change<0?'Down':'Same'}} @if(myTile.change){{{myTile.change<0?-myTile.change:myTile.change}}%}</span> from @if(myTile.isMoney){{{myTile.old!|money}}}@else{{{myTile.old}}}}
+                        </dd>
+                    }
+                </div>
+            }
+        </dl>
+        <section class="panel mt-4" aria-labelledby="days-title">
+            <h2 id="days-title" class="mb-4 font-semibold">Sales by day</h2>
+            <app-sales-chart [current]="myItem.current" [previous]="myItem.previous"/>
+        </section>
+        <section class="panel mt-4" aria-labelledby="top-title">
+            <h2 id="top-title" class="font-semibold">Top 5 products</h2>
+            <ol class="mt-5 space-y-4">
+                @for(myProduct of myBest();track myProduct.product){
+                    <li>
+                        <div class="mb-1.5 flex flex-wrap justify-between gap-x-4 text-sm"><span class="font-medium">{{myProduct.name}}</span><span class="text-ash tabular-nums">{{myProduct.qty}} sold, {{myProduct.total|money}}</span></div>
+                        <div class="h-2.5 rounded-r bg-now" [style.width.%]="myProduct.width"></div>
+                    </li>
+                }@empty{<li class="text-ash">Nothing was sold in these days.</li>}
+            </ol>
+        </section>
+    </div>
+}

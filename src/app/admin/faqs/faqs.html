@@ -1,0 +1,25 @@
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="subtitle">Questions</h1>
+    <button type="button" class="btn" (click)="open('new')">Add question</button>
+</div>
+<ul class="mt-7 space-y-4">
+    @for(myFaq of myList();track myFaq._id){
+        <li class="panel">
+            <h2 class="font-semibold">{{myFaq.question}}</h2>
+            <p class="mt-2 max-w-[70ch] whitespace-pre-line text-ash">{{myFaq.answer}}</p>
+            <div class="mt-4 flex gap-5 text-sm"><button type="button" class="btn-text" (click)="open(myFaq)">Edit</button><button type="button" class="btn-danger" (click)="delete(myFaq)">Delete</button></div>
+        </li>
+    }@empty{
+        @if(myList()){<li class="panel py-12 text-center text-ash">Add the first question people ask you.</li>}
+    }
+</ul>
+@if(myEdit();as myItem){
+    <app-modal [title]="myItem==='new'?'Add question':'Edit question'" (closed)="myEdit.set(null)">
+        <form [formGroup]="myForm" (ngSubmit)="save()" class="space-y-5">
+            <div><label class="label" for="question">Question</label><input id="question" class="field" formControlName="question"><app-field-error [control]="myForm.controls.question" name="Question"/></div>
+            <div><label class="label" for="answer">Answer</label><textarea id="answer" class="field" formControlName="answer"></textarea><app-field-error [control]="myForm.controls.answer" name="Answer"/></div>
+            <div><label class="label" for="order">Place in the list (1 is first)</label><input id="order" type="number" min="0" class="field max-w-32" formControlName="order"><app-field-error [control]="myForm.controls.order" name="Place" hint="Write a whole number"/></div>
+            <div class="flex gap-3"><button class="btn" [disabled]="isBusy()">{{myItem==='new'?'Add question':'Save changes'}}</button><button type="button" class="btn-line" (click)="myEdit.set(null)">Cancel</button></div>
+        </form>
+    </app-modal>
+}

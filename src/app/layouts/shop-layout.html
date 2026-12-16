@@ -1,0 +1,87 @@
+<header class="sticky top-0 z-40 bg-night">
+    <div class="wrap flex h-18 items-center gap-8">
+        <a routerLink="/" class="font-display text-xl whitespace-nowrap sm:text-2xl">Naked Panther</a>
+        <nav class="hidden gap-7 md:flex" aria-label="Main">
+            @for(myLink of myLinks();track myLink.path){
+                <a [routerLink]="myLink.path" routerLinkActive="!text-mist !decoration-rose" ariaCurrentWhenActive="page"
+                   class="text-ash underline decoration-transparent decoration-2 underline-offset-8 transition-colors hover:text-mist">{{myLink.label}}</a>
+            }
+        </nav>
+        <div class="ml-auto flex items-center gap-5">
+            <div class="hidden items-center gap-5 md:flex">
+                @if(_auth.myUser();as myUser){
+                    @if(_auth.isAdmin()){<a routerLink="/admin" class="text-ash hover:text-mist">Dashboard</a>}
+                    <a routerLink="/profile" class="max-w-40 truncate text-ash hover:text-mist">{{myUser.name}}</a>
+                    <button type="button" (click)="logout()" class="text-ash hover:text-mist">Log out</button>
+                }@else{
+                    <a routerLink="/login" class="text-ash hover:text-mist">Log in</a>
+                }
+            </div>
+            <a routerLink="/cart" class="flex items-center gap-2 font-semibold hover:text-rose">
+                Cart
+                <span class="grid h-6 min-w-6 place-items-center rounded-full bg-ghost px-1.5 text-xs tabular-nums" [class]="_cart.myCount()?'!bg-rose text-night':''">{{_cart.myCount()}}</span>
+            </a>
+            <button type="button" class="grid size-11 place-items-center md:hidden" (click)="isMenuOpen.set(!isMenuOpen())" [attr.aria-expanded]="isMenuOpen()" aria-controls="menu" aria-label="Menu">
+                <svg viewBox="0 0 24 24" class="size-6" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    @if(isMenuOpen()){<path d="m5 5 14 14M19 5 5 19"/>}@else{<path d="M3 8h18M3 16h18"/>}
+                </svg>
+            </button>
+        </div>
+    </div>
+    @if(isMenuOpen()){
+        <nav id="menu" class="wrap flex flex-col gap-1 pb-6 text-lg md:hidden" aria-label="Menu">
+            @for(myLink of myLinks();track myLink.path){
+                <a [routerLink]="myLink.path" (click)="isMenuOpen.set(false)" class="py-2">{{myLink.label}}</a>
+            }
+            @if(_auth.myUser()){
+                @if(_auth.isAdmin()){<a routerLink="/admin" class="py-2">Dashboard</a>}
+                <a routerLink="/profile" (click)="isMenuOpen.set(false)" class="py-2">My profile</a>
+                <button type="button" (click)="logout()" class="py-2 text-left">Log out</button>
+            }@else{
+                <a routerLink="/login" (click)="isMenuOpen.set(false)" class="py-2">Log in</a>
+            }
+        </nav>
+    }
+</header>
+
+<main id="main" class="min-h-[70dvh]">
+    <router-outlet/>
+</main>
+
+<footer class="mt-24 bg-pelt">
+    <div class="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div>
+            <p class="font-display text-2xl">Naked Panther</p>
+            <p class="mt-3 max-w-xs text-ash">Men's and women's clothes that stay quiet until the light hits them.</p>
+        </div>
+        <nav aria-label="Shop">
+            <p class="mb-3 font-semibold">Shop</p>
+            <ul class="space-y-2 text-ash">
+                <li><a routerLink="/products" class="hover:text-mist">All clothes</a></li>
+                <li><a routerLink="/categories" class="hover:text-mist">Categories</a></li>
+                <li><a routerLink="/cart" class="hover:text-mist">Cart</a></li>
+            </ul>
+        </nav>
+        <nav aria-label="Help">
+            <p class="mb-3 font-semibold">Help</p>
+            <ul class="space-y-2 text-ash">
+                <li><a routerLink="/faq" class="hover:text-mist">Questions</a></li>
+                <li><a routerLink="/contact" class="hover:text-mist">Contact</a></li>
+                @for(myPage of myPages;track myPage.slug){
+                    <li><a [routerLink]="['/pages',myPage.slug]" class="hover:text-mist">{{myPage.label}}</a></li>
+                }
+            </ul>
+        </nav>
+        @if(mySocialLinks().length){
+            <nav aria-label="Social media">
+                <p class="mb-3 font-semibold">Follow us</p>
+                <ul class="space-y-2 text-ash">
+                    @for(myLink of mySocialLinks();track $index){
+                        <li><a [href]="myLink.url" target="_blank" rel="noopener" class="capitalize hover:text-mist">{{myLink.platform}}</a></li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+    <p class="wrap pb-8 text-sm text-ash">© {{myYear}} Naked Panther</p>
+</footer>

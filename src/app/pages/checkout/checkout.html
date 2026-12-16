@@ -1,0 +1,51 @@
+<div class="wrap pt-10 sm:pt-14">
+    <h1 class="title">Checkout</h1>
+    @if(_cart.myCart();as myCart){
+        @if(myCart.items.length){
+            <div class="mt-10 grid gap-12 lg:grid-cols-[1fr_24rem]">
+                <section aria-labelledby="address-title">
+                    <h2 id="address-title" class="text-xl font-semibold">Where should it go?</h2>
+                    @if(myAddresses().length){
+                        <div class="mt-5 space-y-3" role="radiogroup" aria-labelledby="address-title">
+                            @for(myAddress of myAddresses();track myAddress._id){
+                                <label class="flex cursor-pointer gap-4 rounded-xl border-2 bg-pelt p-5 transition-colors" [class]="mySelectedId()===myAddress._id?'border-rose':'border-transparent hover:border-line'">
+                                    <input type="radio" name="address" class="mt-1 size-4.5 accent-rose" [checked]="mySelectedId()===myAddress._id" (change)="choose(myAddress._id)">
+                                    <span>
+                                        <span class="font-semibold">{{myAddress.label}}</span>
+                                        <span class="mt-1 block text-ash">{{myAddress.building}}, {{myAddress.street}}, {{myAddress.city}}</span>
+                                        <span class="block text-ash">{{myAddress.phone}}</span>
+                                    </span>
+                                </label>
+                            }
+                        </div>
+                    }
+                    @if(isAdding()||!myAddresses().length){
+                        <div class="panel mt-5">
+                            <h3 class="mb-5 font-semibold">New address</h3>
+                            <app-address-form [canCancel]="!!myAddresses().length" (saved)="addressAdded($event)" (cancelled)="isAdding.set(false)"/>
+                        </div>
+                    }@else{<button type="button" class="btn-text mt-5" (click)="isAdding.set(true)">Add another address</button>}
+                </section>
+                <section class="panel self-start lg:sticky lg:top-28" aria-labelledby="order-title">
+                    <h2 id="order-title" class="text-xl font-semibold">Your order</h2>
+                    <ul class="mt-5 space-y-3">
+                        @for(myItem of myCart.items;track myItem.product._id){
+                            <li class="flex justify-between gap-4"><span class="text-ash">{{myItem.product.name}} × {{myItem.qty}}</span><span class="whitespace-nowrap tabular-nums">{{myItem.lineTotal|money}}</span></li>
+                        }
+                    </ul>
+                    <div class="mt-5 flex items-baseline justify-between border-t border-ghost pt-5 text-lg"><span>Total</span><strong class="text-2xl tabular-nums">{{myCart.total|money}}</strong></div>
+                    @if(myCart.hasPriceChanges||myCart.hasStockProblem){
+                        <p class="mt-5 rounded-lg bg-warn px-4 py-3 font-medium text-night" role="status">Something in your cart changed. <a routerLink="/cart" class="underline underline-offset-4">Check your cart</a></p>
+                    }
+                    <button type="button" class="btn mt-6 w-full" (click)="placeOrder()" [disabled]="isBusy()||!mySelectedId()||myCart.hasPriceChanges||myCart.hasStockProblem">Place order</button>
+                    <p class="mt-3 text-sm text-ash">You pay in cash when the order arrives.</p>
+                </section>
+            </div>
+        }@else if(!isBusy()){
+            <div class="panel mt-10 py-20 text-center">
+                <h2 class="subtitle">Your cart is empty</h2>
+                <a routerLink="/products" class="btn mt-7">Shop all clothes</a>
+            </div>
+        }
+    }@else{<div class="mt-10 h-64 animate-pulse rounded-xl bg-pelt" aria-hidden="true"></div>}
+</div>

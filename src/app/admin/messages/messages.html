@@ -1,0 +1,30 @@
+<h1 class="subtitle">Messages</h1>
+<div class="mt-7 flex gap-2" role="group" aria-label="Show">
+    <button type="button" class="btn-line btn-small" [class]="seen()!=='false'?'!border-mist bg-ghost':''" [attr.aria-pressed]="seen()!=='false'" (click)="showTab(null)">All</button>
+    <button type="button" class="btn-line btn-small" [class]="seen()==='false'?'!border-mist bg-ghost':''" [attr.aria-pressed]="seen()==='false'" (click)="showTab('false')">New</button>
+</div>
+@if(myPage();as myList){
+    <ul class="table-box mt-6 divide-y divide-ghost">
+        @for(myMessage of myList.items;track myMessage._id){
+            <li>
+                <button type="button" (click)="open(myMessage)" class="grid w-full gap-x-6 gap-y-1 px-5 py-4 text-left hover:bg-ghost/50 sm:grid-cols-[12rem_1fr_auto]">
+                    <span class="flex items-center gap-2.5" [class.font-semibold]="!myMessage.isSeen">@if(!myMessage.isSeen){<span class="size-2 shrink-0 rounded-full bg-rose"></span><span class="sr-only">New message from</span>}<span class="truncate">{{myMessage.name}}</span></span>
+                    <span class="truncate text-ash">{{myMessage.subject||myMessage.message}}</span>
+                    <span class="text-sm text-ash">{{myMessage.createdAt|date:'d MMM, h:mm a'}}</span>
+                </button>
+            </li>
+        }@empty{<li class="px-5 py-12 text-center text-ash">No messages here.</li>}
+    </ul>
+    <app-pagination [page]="myList.page" [pages]="myList.pages" (changed)="goTo($event)"/>
+}
+@if(myOpen();as myMessage){
+    <app-modal [title]="myMessage.subject||'Message from '+myMessage.name" (closed)="myOpen.set(null)">
+        <p class="text-sm text-ash">{{myMessage.name}}, {{myMessage.email}}, {{myMessage.createdAt|date:'d MMM y, h:mm a'}}</p>
+        <p class="mt-5 leading-relaxed break-words whitespace-pre-line">{{myMessage.message}}</p>
+        <div class="mt-8 flex flex-wrap items-center gap-5">
+            <a class="btn" [href]="'mailto:'+myMessage.email">Reply by email</a>
+            <button type="button" class="btn-text" (click)="markUnread(myMessage)">Mark as new</button>
+            <button type="button" class="btn-danger" (click)="delete(myMessage)">Delete</button>
+        </div>
+    </app-modal>
+}

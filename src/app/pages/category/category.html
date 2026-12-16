@@ -1,0 +1,23 @@
+@if(myCategory()===null){<app-not-found/>}
+@if(myCategory();as myItem){
+    <header class="relative flex min-h-80 items-end overflow-hidden bg-pelt sm:min-h-112">
+        @if(myItem.image){<img [src]="myItem.image|imageUrl" alt="" class="absolute inset-0 size-full object-cover object-[50%_32%]">}
+        <span class="absolute inset-0 bg-linear-to-t from-night to-night/10"></span>
+        <div class="wrap relative pb-10">
+            <h1 class="font-display text-6xl sm:text-8xl">{{myItem.name}}</h1>
+        </div>
+    </header>
+    <div class="wrap pt-4">
+        <ul class="flex flex-wrap gap-3">
+            @for(mySub of myItem.subCategories;track mySub._id){
+                <li><a routerLink="/products" [queryParams]="{category:myItem.slug,subCategory:mySub.slug}" class="btn-line">{{mySub.name}}</a></li>
+            }
+        </ul>
+        @if(myProducts().length){
+            <div class="mt-14 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+                @for(myProduct of myProducts();track myProduct._id){<app-product-card [myProduct]="myProduct"/>}
+            </div>
+            <div class="mt-14 text-center"><a routerLink="/products" [queryParams]="{category:myItem.slug}" class="btn">See everything in {{myItem.name}}</a></div>
+        }@else{<p class="mt-14 text-ash">There is nothing here yet. <a routerLink="/products" class="btn-text">See all clothes</a></p>}
+    </div>
+}

@@ -1,0 +1,23 @@
+<div class="wrap pt-10 sm:pt-14">
+    <h1 class="title">Categories</h1>
+    <div class="mt-12 space-y-16">
+        @for(myCategory of myList();track myCategory._id){
+            <section class="grid items-center gap-8 md:grid-cols-[20rem_1fr] md:gap-14">
+                <a [routerLink]="['/categories',myCategory.slug]" [attr.aria-label]="myCategory.name" class="block overflow-hidden rounded-md bg-pelt">
+                    @if(myCategory.image){<img [src]="myCategory.image|imageUrl" alt="" class="aspect-4/5 w-full object-cover max-md:aspect-video">}
+                    @else{<span class="block aspect-4/5 max-md:aspect-video"></span>}
+                </a>
+                <div>
+                    <h2 class="font-display text-5xl sm:text-6xl"><a [routerLink]="['/categories',myCategory.slug]" class="hover:text-rose">{{myCategory.name}}</a></h2>
+                    <ul class="mt-7 flex flex-wrap gap-3">
+                        @for(mySub of myCategory.subCategories;track mySub._id){
+                            <li><a routerLink="/products" [queryParams]="{category:myCategory.slug,subCategory:mySub.slug}" class="btn-line">{{mySub.name}}</a></li>
+                        }
+                    </ul>
+                </div>
+            </section>
+        }@empty{
+            @if(myList()){<p class="text-ash">There are no categories yet.</p>}
+        }
+    </div>
+</div>

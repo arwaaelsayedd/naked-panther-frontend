@@ -1,0 +1,58 @@
+<div class="wrap pt-10 sm:pt-14">
+    <h1 class="title">Your cart</h1>
+    @if(_cart.myCart();as myCart){
+        @if(myRemovedCount()||myCart.removedCount){
+            <p class="mt-8 rounded-lg bg-pelt px-5 py-4" role="status">We removed products that are no longer sold.</p>
+        }
+        @if(myCart.items.length){
+            @if(myCart.hasPriceChanges){
+                <div class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-warn px-5 py-4 text-night" role="status">
+                    <p class="font-medium">Some prices changed after you added them. Accept the new prices to continue.</p>
+                    <button type="button" class="min-h-11 rounded-full bg-night px-6 font-semibold text-mist disabled:opacity-60" (click)="acceptPrices()" [disabled]="isBusy()">Accept new prices</button>
+                </div>
+            }
+            <div class="mt-10 grid gap-12 lg:grid-cols-[1fr_22rem]">
+                <ul class="divide-y divide-ghost border-y border-ghost">
+                    @for(myItem of myCart.items;track myItem.product._id){
+                        <li class="grid grid-cols-[5.5rem_1fr] gap-x-5 py-6 sm:grid-cols-[7rem_1fr_auto]">
+                            <a [routerLink]="['/products',myItem.product.slug]" tabindex="-1" aria-hidden="true"><img [src]="myItem.product.image|imageUrl" alt="" class="aspect-4/5 w-full rounded-md object-cover"></a>
+                            <div>
+                                <h2 class="text-lg font-medium"><a [routerLink]="['/products',myItem.product.slug]" class="underline-offset-4 hover:underline">{{myItem.product.name}}</a></h2>
+                                <p class="mt-1 text-ash">
+                                    @if(myItem.isPriceChanged){<del class="mr-2">{{myItem.priceAtAdd|money}}</del><span class="font-semibold text-warn">Now {{myItem.currentPrice|money}}</span>}
+                                    @else{{{myItem.currentPrice|money}}}
+                                </p>
+                                @if(!myItem.enoughStock){
+                                    <p class="mt-2 text-sm text-bad">{{myItem.product.outOfStock?'Out of stock. Remove it to continue.':myItem.product.stock?'Only '+myItem.product.stock+' left. Choose a smaller number.':'We have less than this. Choose a smaller number.'}}</p>
+                                }
+                                <div class="mt-4 flex flex-wrap items-center gap-5">
+                                    <div class="flex h-11 items-center rounded-full border border-line">
+                                        <button type="button" class="size-11 text-lg disabled:opacity-40" (click)="setQty(myItem,myItem.qty-1)" [disabled]="isBusy()||myItem.qty<=1" [attr.aria-label]="'One less '+myItem.product.name">−</button>
+                                        <span class="w-7 text-center font-semibold tabular-nums">{{myItem.qty}}</span>
+                                        <button type="button" class="size-11 text-lg disabled:opacity-40" (click)="setQty(myItem,myItem.qty+1)" [disabled]="isBusy()||!myItem.enoughStock" [attr.aria-label]="'One more '+myItem.product.name">+</button>
+                                    </div>
+                                    <button type="button" class="btn-text text-sm" (click)="remove(myItem)" [disabled]="isBusy()" [attr.aria-label]="'Remove '+myItem.product.name">Remove</button>
+                                </div>
+                            </div>
+                            <p class="col-start-2 mt-3 font-semibold tabular-nums sm:col-start-3 sm:mt-0 sm:text-right">{{myItem.lineTotal|money}}</p>
+                        </li>
+                    }
+                </ul>
+                <div class="panel self-start lg:sticky lg:top-28">
+                    <div class="flex items-baseline justify-between text-lg"><span>Total</span><strong class="text-2xl tabular-nums">{{myCart.total|money}}</strong></div>
+                    @if(myCart.hasPriceChanges||myCart.hasStockProblem){
+                        <button type="button" class="btn mt-6 w-full" disabled>Go to checkout</button>
+                        <p class="mt-3 text-sm text-ash">{{myCart.hasPriceChanges?'Accept the new prices first.':'Fix the products marked in red first.'}}</p>
+                    }@else{<a routerLink="/checkout" class="btn mt-6 w-full">Go to checkout</a>}
+                    @if(!_auth.myUser()){<p class="mt-3 text-sm text-ash">You will log in first. Your cart stays the same.</p>}
+                </div>
+            </div>
+        }@else{
+            <div class="panel mt-10 py-20 text-center">
+                <h2 class="subtitle">Nothing in here yet</h2>
+                <p class="mt-3 text-ash">Find something you like and press the plus button.</p>
+                <a routerLink="/products" class="btn mt-7">Shop all clothes</a>
+            </div>
+        }
+    }@else{<div class="mt-10 h-64 animate-pulse rounded-xl bg-pelt" aria-hidden="true"></div>}
+</div>

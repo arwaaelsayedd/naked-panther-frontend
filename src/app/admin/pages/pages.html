@@ -1,0 +1,18 @@
+<h1 class="subtitle">Pages</h1>
+<div class="mt-7 flex flex-wrap gap-2" role="group" aria-label="Page">
+    @for(myItem of mySlugs;track myItem.slug){
+        <button type="button" class="btn-line btn-small" [class]="mySlug()===myItem.slug?'!border-mist bg-ghost':''" [attr.aria-pressed]="mySlug()===myItem.slug" (click)="open(myItem.slug)">{{myItem.label}}</button>
+    }
+</div>
+@if(mySlug()){
+    <form [formGroup]="myForm" (ngSubmit)="save()" class="panel mt-6 max-w-3xl space-y-5">
+        <div><label class="label" for="title">Title</label><input id="title" class="field" formControlName="title"><app-field-error [control]="myForm.controls.title" name="Title"/></div>
+        <div>
+            <label class="label" for="content">Text</label>
+            <textarea id="content" class="field min-h-96 leading-relaxed" formControlName="content" aria-describedby="content-help"></textarea>
+            <p id="content-help" class="mt-1.5 text-sm text-ash">Leave an empty line to start a new paragraph. Start a line with ## to make it a heading.</p>
+            <app-field-error [control]="myForm.controls.content" name="Text"/>
+        </div>
+        <div class="flex items-center gap-5"><button class="btn" [disabled]="isBusy()">Save page</button><a [routerLink]="['/pages',mySlug()]" class="btn-text">Open page</a></div>
+    </form>
+}

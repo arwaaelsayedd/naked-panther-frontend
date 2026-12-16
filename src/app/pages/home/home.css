@@ -1,0 +1,20 @@
+/* One slow pass of light when the page opens. It stops when the pointer takes over. */
+@property --light-x{syntax:'<length-percentage>';inherits:true;initial-value:74%;}
+@property --light-y{syntax:'<length-percentage>';inherits:true;initial-value:34%;}
+
+.hero{animation:light 3.2s cubic-bezier(.3,0,.1,1) both;}
+.hero.is-touched{animation:none;}
+
+@keyframes light{
+    from{--light-x:-30%;--light-y:90%;}
+    to{--light-x:74%;--light-y:34%;}
+}
+
+.rail{
+    /* Starts at the same line as the title above it */
+    --edge:max(1.25rem,calc((100vw - 84rem)/2 + 2rem));
+    padding-inline:var(--edge);scroll-padding-inline:var(--edge);
+    scrollbar-width:thin;scroll-snap-type:x proximity;
+}
+@media (min-width:40rem){.rail{--edge:max(2rem,calc((100vw - 84rem)/2 + 2rem));}}
+.rail>*{scroll-snap-align:start;}

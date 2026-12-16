@@ -1,0 +1,66 @@
+@let myContent=myHome()?.content;
+<section #myHero (pointermove)="moveLight($event)" class="hero spots flex min-h-[calc(100svh-4.5rem)] flex-col justify-end overflow-hidden">
+    <div class="wrap pt-40 pb-14 sm:pb-20">
+        <h1 class="max-w-[13ch] font-display text-[clamp(3.1rem,9.5vw,8.5rem)] leading-[.98] tracking-[-.02em]">{{myContent?.title??'Naked Panther'}}</h1>
+        <div class="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <p class="max-w-[52ch] text-lg leading-relaxed text-mist/85">{{myContent?.subtitle}}</p>
+            <div class="flex flex-wrap items-center gap-x-7 gap-y-4">
+                <a routerLink="/products" class="btn px-8 py-3.5 text-lg">Shop all clothes</a>
+                @if(myContent?.tag){<a routerLink="/products" [queryParams]="{newArrival:true}" class="btn-text text-lg">{{myContent?.tag}}</a>}
+            </div>
+        </div>
+    </div>
+</section>
+
+@if(myHome()?.newArrivals?.length){
+    <section class="pt-20 sm:pt-28" aria-labelledby="new-title">
+        <div class="wrap flex flex-wrap items-baseline justify-between gap-4">
+            <h2 id="new-title" class="title">New this season</h2>
+            <a routerLink="/products" [queryParams]="{newArrival:true}" class="btn-text">See all new clothes</a>
+        </div>
+        <div class="rail mt-10 flex gap-5 overflow-x-auto pb-6">
+            @for(myProduct of myHome()!.newArrivals;track myProduct._id){
+                <app-product-card [myProduct]="myProduct" class="w-[68vw] shrink-0 sm:w-72"/>
+            }
+        </div>
+    </section>
+}
+
+@if(myCategories().length){
+    <section class="wrap pt-20 sm:pt-28" aria-label="Categories">
+        <div class="grid gap-5 md:grid-cols-2">
+            @for(myCategory of myCategories();track myCategory._id){
+                <a [routerLink]="['/categories',myCategory.slug]" class="group relative flex min-h-72 items-end overflow-hidden rounded-md bg-ghost sm:min-h-112">
+                    @if(myCategory.image){
+                        <img [src]="myCategory.image|imageUrl" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]">
+                    }
+                    <span class="absolute inset-0 bg-linear-to-t from-night/85 to-transparent to-55%"></span>
+                    <span class="relative p-6 font-display text-5xl sm:p-8 sm:text-6xl">{{myCategory.name}}</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if(myHome()?.bestSellers?.length){
+    <section class="wrap pt-20 sm:pt-28" aria-labelledby="best-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-4">
+            <h2 id="best-title" class="title">Best sellers</h2>
+            <a routerLink="/products" [queryParams]="{bestSeller:true}" class="btn-text">See all best sellers</a>
+        </div>
+        <div class="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+            @for(myProduct of myHome()!.bestSellers;track myProduct._id){<app-product-card [myProduct]="myProduct"/>}
+        </div>
+    </section>
+}
+
+<section class="mt-20 grid sm:mt-28 md:grid-cols-2" aria-label="Seasons">
+    <a routerLink="/products" [queryParams]="{season:'winter'}" class="group bg-[#2c3550] px-5 py-16 transition-colors hover:bg-[#354063] sm:px-12 sm:py-24">
+        <span class="block font-display text-5xl sm:text-6xl">Winter</span>
+        <span class="mt-4 block max-w-sm text-lg text-mist/85">Wool, flannel, cable knit and coats with deep pockets.</span>
+    </a>
+    <a routerLink="/products" [queryParams]="{season:'summer'}" class="group bg-rose px-5 py-16 text-night transition-colors hover:bg-[#f3a3aa] sm:px-12 sm:py-24">
+        <span class="block font-display text-5xl sm:text-6xl">Summer</span>
+        <span class="mt-4 block max-w-sm text-lg">Washed linen, light cotton and a dress that moves with the air.</span>
+    </a>
+</section>

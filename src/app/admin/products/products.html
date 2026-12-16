@@ -1,0 +1,100 @@
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="subtitle">Products</h1>
+    <button type="button" class="btn" (click)="open('new')">Add product</button>
+</div>
+<form class="mt-7 flex flex-wrap gap-3" (submit)="$event.preventDefault();mySearch.set(mySearchBox.value.trim());load()">
+    <input #mySearchBox type="search" class="field w-64" placeholder="Search by name" aria-label="Search by name">
+    <select class="field w-auto" aria-label="Category" (change)="myCategory.set($any($event.target).value);load()">
+        <option value="">All categories</option>
+        @for(myItem of myCategories();track myItem._id){<option [value]="myItem._id">{{myItem.name}}</option>}
+    </select>
+    <button class="btn-line">Search</button>
+</form>
+@if(myPage();as myList){
+    <div class="table-box mt-6">
+        <table class="table">
+            <thead><tr><th>Product</th><th>Type</th><th class="text-right">Price</th><th class="text-right">Stock</th><th>Shown as</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                @for(myProduct of myList.items;track myProduct._id){
+                    <tr>
+                        <td><div class="flex min-w-52 items-center gap-4"><img [src]="myProduct.image|imageUrl" alt="" loading="lazy" class="aspect-4/5 w-11 rounded object-cover"><span class="font-medium">{{myProduct.name}}</span></div></td>
+                        <td class="text-ash">{{myProduct.category?.name}}, {{myProduct.subCategory?.name}}</td>
+                        <td class="text-right whitespace-nowrap tabular-nums">{{myProduct.price|money}}</td>
+                        <td class="text-right tabular-nums" [class]="myProduct.stock!<=3?'font-semibold text-warn':''">{{myProduct.stock}}</td>
+                        <td><div class="flex flex-wrap gap-1.5">
+                            @if(!myProduct.isAvailable){<span class="badge"><span class="size-2 rounded-full bg-bad"></span>Hidden</span>}
+                            @if(myProduct.newArrival){<span class="badge">New</span>}
+                            @if(myProduct.bestSeller){<span class="badge">Best seller</span>}
+                        </div></td>
+                        <td><div class="flex justify-end gap-4">
+                            <button type="button" class="btn-text" (click)="open(myProduct)" [attr.aria-label]="'Edit '+myProduct.name">Edit</button>
+                            <button type="button" class="btn-danger" (click)="delete(myProduct)" [attr.aria-label]="'Delete '+myProduct.name">Delete</button>
+                        </div></td>
+                    </tr>
+                }@empty{<tr><td colspan="6" class="!py-12 text-center text-ash">No products found.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+    <app-pagination [page]="myList.page" [pages]="myList.pages" (changed)="load($event)"/>
+}
+@if(myEdit();as myItem){
+    <app-modal [title]="myItem==='new'?'Add product':'Edit product'" (closed)="myEdit.set(null)">
+        <form [formGroup]="myForm" (ngSubmit)="save()" class="grid gap-5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+                <app-image-input [current]="getImage()" [isRequired]="true" (picked)="setImage($event)"/>
+                @if(isImageMissing()){<p class="mt-1.5 text-sm text-bad" role="alert">Image is required</p>}
+            </div>
+            <div class="sm:col-span-2">
+                <label class="label" for="name">Name</label>
+                <input id="name" class="field" formControlName="name">
+                <app-field-error [control]="myForm.controls.name" name="Name"/>
+            </div>
+            <div class="sm:col-span-2">
+                <label class="label" for="desc">Description</label>
+                <textarea id="desc" class="field" formControlName="desc"></textarea>
+                <app-field-error [control]="myForm.controls.desc" name="Description"/>
+            </div>
+            <div>
+                <label class="label" for="price">Price</label>
+                <input id="price" type="number" min="0" step="0.01" class="field" formControlName="price">
+                <app-field-error [control]="myForm.controls.price" name="Price"/>
+            </div>
+            <div>
+                <label class="label" for="stock">Stock</label>
+                <input id="stock" type="number" min="0" step="1" class="field" formControlName="stock">
+                <app-field-error [control]="myForm.controls.stock" name="Stock" hint="Write a whole number"/>
+            </div>
+            <div>
+                <label class="label" for="category">Category</label>
+                <select id="category" class="field" formControlName="category" (change)="myForm.controls.subCategory.setValue('')">
+                    <option value="" disabled>Choose</option>
+                    @for(myCategory of myCategories();track myCategory._id){<option [value]="myCategory._id">{{myCategory.name}}</option>}
+                </select>
+                <app-field-error [control]="myForm.controls.category" name="Category"/>
+            </div>
+            <div>
+                <label class="label" for="subCategory">Subcategory</label>
+                <select id="subCategory" class="field" formControlName="subCategory">
+                    <option value="" disabled>{{myForm.controls.category.value?'Choose':'Choose a category first'}}</option>
+                    @for(mySub of getSubCategories();track mySub._id){<option [value]="mySub._id">{{mySub.name}}</option>}
+                </select>
+                <app-field-error [control]="myForm.controls.subCategory" name="Subcategory"/>
+            </div>
+            <div>
+                <label class="label" for="season">Season</label>
+                <select id="season" class="field" formControlName="season"><option value="all">All year</option><option value="winter">Winter</option><option value="summer">Summer</option></select>
+            </div>
+            <div>
+                <label class="label" for="slug">Link name (optional)</label>
+                <input id="slug" class="field" formControlName="slug" placeholder="Made from the name">
+                <app-field-error [control]="myForm.controls.slug" name="Link name"/>
+            </div>
+            <div class="flex flex-wrap gap-x-7 gap-y-3 sm:col-span-2">
+                <label class="check"><input type="checkbox" formControlName="isAvailable">Show in the store</label>
+                <label class="check"><input type="checkbox" formControlName="newArrival">New</label>
+                <label class="check"><input type="checkbox" formControlName="bestSeller">Best seller</label>
+            </div>
+            <div class="flex gap-3 sm:col-span-2"><button class="btn" [disabled]="isBusy()">{{myItem==='new'?'Add product':'Save changes'}}</button><button type="button" class="btn-line" (click)="myEdit.set(null)">Cancel</button></div>
+        </form>
+    </app-modal>
+}

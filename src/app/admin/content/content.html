@@ -1,0 +1,46 @@
+<h1 class="subtitle">Home, about and links</h1>
+<div class="mt-7 max-w-3xl space-y-6">
+    <form [formGroup]="myHome" (ngSubmit)="saveHome()" class="panel space-y-5">
+        <h2 class="text-lg font-semibold">Home page</h2>
+        <div><label class="label" for="home-title">Title</label><input id="home-title" class="field" formControlName="title"><app-field-error [control]="myHome.controls.title" name="Title"/></div>
+        <div><label class="label" for="home-subtitle">Text under the title</label><textarea id="home-subtitle" class="field" formControlName="subtitle"></textarea><app-field-error [control]="myHome.controls.subtitle" name="Text"/></div>
+        <div><label class="label" for="home-tag">Tag (a link to the new clothes)</label><input id="home-tag" class="field" formControlName="tag"><app-field-error [control]="myHome.controls.tag" name="Tag"/></div>
+        <button class="btn" [disabled]="isBusy()">Save home page</button>
+    </form>
+
+    <form [formGroup]="myAbout" (ngSubmit)="saveAbout()" class="panel space-y-5">
+        <h2 class="text-lg font-semibold">About page</h2>
+        <div><label class="label" for="about-title">Title</label><input id="about-title" class="field" formControlName="title"><app-field-error [control]="myAbout.controls.title" name="Title"/></div>
+        <div><label class="label" for="about-text">Text</label><textarea id="about-text" class="field min-h-48" formControlName="description"></textarea><app-field-error [control]="myAbout.controls.description" name="Text"/></div>
+        <fieldset>
+            <legend class="label">Numbers beside the text</legend>
+            <div class="space-y-3">
+                @for(myStat of myAbout.controls.stats.controls;track myStat){
+                    <div class="grid grid-cols-[6rem_1fr_auto] items-start gap-3">
+                        <div><input class="field" [formControl]="myStat.controls.value" placeholder="20" aria-label="Number"><app-field-error [control]="myStat.controls.value" name="Number"/></div>
+                        <div><input class="field" [formControl]="myStat.controls.label" placeholder="What it counts" aria-label="What it counts"><app-field-error [control]="myStat.controls.label" name="This text"/></div>
+                        <button type="button" class="btn-danger min-h-11 text-sm" (click)="myAbout.controls.stats.removeAt($index)">Remove</button>
+                    </div>
+                }
+            </div>
+            @if(myAbout.controls.stats.length<8){<button type="button" class="btn-text mt-4 text-sm" (click)="addStat()">Add a number</button>}
+        </fieldset>
+        <button class="btn" [disabled]="isBusy()">Save about page</button>
+    </form>
+
+    <form (submit)="$event.preventDefault();saveLinks()" class="panel space-y-5">
+        <h2 class="text-lg font-semibold">Social links</h2>
+        <div class="space-y-4">
+            @for(myLink of myLinks.controls;track myLink){
+                <div class="grid items-start gap-3 sm:grid-cols-[9rem_1fr_auto_auto]">
+                    <select class="field capitalize" [formControl]="myLink.controls.platform" aria-label="Platform">@for(myPlatform of myPlatforms;track myPlatform){<option [value]="myPlatform">{{myPlatform}}</option>}</select>
+                    <div><input type="url" class="field" [formControl]="myLink.controls.url" placeholder="https://" aria-label="Link"><app-field-error [control]="myLink.controls.url" name="Link" hint="Start with https://"/></div>
+                    <label class="check min-h-11"><input type="checkbox" [formControl]="myLink.controls.isActive">Show</label>
+                    <button type="button" class="btn-danger min-h-11 text-left text-sm" (click)="myLinks.removeAt($index)">Remove</button>
+                </div>
+            }@empty{<p class="text-ash">No links yet.</p>}
+        </div>
+        <button type="button" class="btn-text text-sm" (click)="addLink()">Add a link</button>
+        <div><button class="btn" [disabled]="isBusy()">Save links</button></div>
+    </form>
+</div>
